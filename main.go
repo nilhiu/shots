@@ -11,6 +11,13 @@ import (
 )
 
 func main() {
+	if err := run(); err != nil {
+		slog.Error("failed to start up the server", "err", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
 	hs := store.NewHardStore(map[string]string{})
 
 	srv := &http.Server{
@@ -23,7 +30,7 @@ func main() {
 
 	slog.Info("starting server", "host", "0.0.0.0", "port", "8080")
 	if err := srv.ListenAndServe(); err != nil {
-		slog.Error("failed to start up the server", "err", err)
-		os.Exit(1)
+		return err
 	}
+	return nil
 }

@@ -4,6 +4,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/nilhiu/shots/api"
 	"github.com/nilhiu/shots/store"
@@ -13,8 +14,10 @@ func main() {
 	hs := store.NewHardStore(map[string]string{})
 
 	srv := &http.Server{
-		Addr:    "0.0.0.0:8080",
-		Handler: api.New(hs),
+		Addr:              "0.0.0.0:8080",
+		Handler:           api.New(hs),
+		ReadHeaderTimeout: 2 * time.Second,
+		ReadTimeout:       5 * time.Second,
 	}
 	defer srv.Close()
 

@@ -11,7 +11,7 @@ type healthResponse struct {
 	Status string `json:"status"`
 }
 
-func (h *healthHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+func (h *healthHandler) ServeHTTP(w http.ResponseWriter, _ *http.Request) {
 	healthResp := healthResponse{
 		Status: "ok",
 	}

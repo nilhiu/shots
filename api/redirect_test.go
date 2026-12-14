@@ -17,19 +17,19 @@ func TestRedirectHandler(t *testing.T) {
 	tests := []struct {
 		name         string
 		id           string
-		expectedUrl  string
+		expectedURL  string
 		expectedCode int
 	}{
 		{
 			name:         "url exists in store",
 			id:           "nilhiu",
-			expectedUrl:  "https://nilhiu.live",
+			expectedURL:  "https://nilhiu.live",
 			expectedCode: http.StatusFound,
 		},
 		{
 			name:         "url doesn't exist in store",
 			id:           "none",
-			expectedUrl:  "",
+			expectedURL:  "",
 			expectedCode: http.StatusNotFound,
 		},
 	}
@@ -49,8 +49,8 @@ func TestRedirectHandler(t *testing.T) {
 				t.Fatalf("got status %d, expected %d", resp.StatusCode, tt.expectedCode)
 			}
 
-			if loc := resp.Header.Get("Location"); loc != tt.expectedUrl {
-				t.Fatalf("got long url %q, expected %q", loc, tt.expectedUrl)
+			if loc := resp.Header.Get("Location"); loc != tt.expectedURL {
+				t.Fatalf("got long url %q, expected %q", loc, tt.expectedURL)
 			}
 		})
 	}

@@ -27,19 +27,19 @@ func TestHardStoreGetLongURL(t *testing.T) {
 	tests := []struct {
 		name        string
 		id          string
-		expectedUrl string
+		expectedURL string
 		wantErr     error
 	}{
 		{
 			name:        "url exists in store",
 			id:          "nilhiu",
-			expectedUrl: "https://nilhiu.live",
+			expectedURL: "https://nilhiu.live",
 			wantErr:     nil,
 		},
 		{
 			name:        "url doesn't exist in store",
 			id:          "none",
-			expectedUrl: "",
+			expectedURL: "",
 			wantErr:     ErrLongURLNotFound,
 		},
 	}
@@ -54,8 +54,8 @@ func TestHardStoreGetLongURL(t *testing.T) {
 				t.Fatalf("got error %v, expected %v", err, tt.wantErr)
 			}
 
-			if url != tt.expectedUrl {
-				t.Fatalf("expected long url %q, got %q", tt.expectedUrl, url)
+			if url != tt.expectedURL {
+				t.Fatalf("expected long url %q, got %q", tt.expectedURL, url)
 			}
 		})
 	}

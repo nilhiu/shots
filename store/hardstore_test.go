@@ -1,6 +1,7 @@
 package store
 
 import (
+	"errors"
 	"testing"
 )
 
@@ -47,7 +48,7 @@ func TestHardStoreGetLongURL(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			url, err := hs.GetLongURL(tt.id)
 			if err != nil {
-				if err == tt.wantErr {
+				if errors.Is(err, tt.wantErr) {
 					return
 				}
 				t.Fatalf("got error %v, expected %v", err, tt.wantErr)

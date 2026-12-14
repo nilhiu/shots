@@ -28,7 +28,10 @@ func TestURLHandler(t *testing.T) {
 	defer resp.Body.Close()
 
 	urlResp := &urlResponse{}
-	dec.Decode(urlResp)
+	err = dec.Decode(urlResp)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 
 	if resp.StatusCode != http.StatusCreated {
 		t.Fatalf("expected status %d, got %d", http.StatusCreated, resp.StatusCode)

@@ -27,6 +27,12 @@ variable "availability_zone_count" {
   }
 }
 
+variable "image_tag" {
+  type        = string
+  description = "Image tag to use for the Shots container image"
+  default     = "latest"
+}
+
 variable "tags" {
   type        = map(string)
   description = "Tags to add onto all resources in the module"

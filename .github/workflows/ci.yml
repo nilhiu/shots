@@ -13,7 +13,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -27,3 +27,12 @@ jobs:
     permissions:
       contents: read
       packages: write
+  ephemeral:
+    needs: containerize
+    if: needs.containerize.outputs.pushed == 'true'
+    uses: ./.github/workflows/ephemeral.yml
+    with:
+      image-tag: ${{ needs.containerize.outputs.image-tag }}
+    permissions:
+      id-token: write
+      contents: read

@@ -1,0 +1,38 @@
+name: ephemeral
+
+on:
+  workflow_call:
+    inputs:
+      image-tag:
+        type: string
+        required: true
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy-and-destroy:
+    runs-on: ubuntu-24.04
+    environment: ephemeral
+    concurrency:
+      group: ephemeral-aws-env
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: eu-north-1
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4
+        with:
+          tofu_version: 1.13.9
+          cache: true
+      - run: tofu -chdir=aws/infra init
+      - run: tofu -chdir=aws/infra apply -auto-approve
+        env:
+          TF_VAR_image_tag: ${{ inputs.image-tag }}
+      - if: always()
+        run: tofu -chdir=aws/infra destroy -auto-approve

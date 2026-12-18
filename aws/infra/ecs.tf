@@ -43,9 +43,12 @@ data "aws_iam_policy_document" "ecs_task_execution_assume" {
   }
 }
 
+data "aws_caller_identity" "current" {}
+
 resource "aws_iam_role" "ecs_task_execution" {
-  name               = "shots-ecs-task-execution"
-  assume_role_policy = data.aws_iam_policy_document.ecs_task_execution_assume.json
+  name                 = "shots-ecs-task-execution"
+  assume_role_policy   = data.aws_iam_policy_document.ecs_task_execution_assume.json
+  permissions_boundary = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/ShotsEcsTaskBoundary"
 
   tags = local.tags
 }
@@ -65,7 +68,7 @@ resource "aws_ecs_task_definition" "shots" {
   container_definitions = jsonencode([
     {
       name      = "shots"
-      image     = "ghcr.io/nilhiu/shots:latest"
+      image     = "ghcr.io/nilhiu/shots:${var.image_tag}"
       cpu       = 256
       memory    = 512
       essential = true

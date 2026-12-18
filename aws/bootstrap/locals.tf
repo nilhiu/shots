@@ -4,7 +4,6 @@ locals {
   github_actions_managed_policies = toset([
     "arn:aws:iam::aws:policy/AmazonECS_FullAccess",
     "arn:aws:iam::aws:policy/AmazonVPCFullAccess",
-    "arn:aws:iam::aws:policy/AmazonS3FullAccess",
   ])
 
   tags = merge(var.tags, {

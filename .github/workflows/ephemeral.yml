@@ -1,4 +1,4 @@
-name: deploy
+name: ephemeral
 
 on:
   workflow_call:

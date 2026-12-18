@@ -1,0 +1,29 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - v*.*.*
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  linting:
+    uses: ./.github/workflows/linting.yml
+  containerize:
+    needs: linting
+    uses: ./.github/workflows/containerize.yml
+    permissions:
+      contents: read
+      packages: write

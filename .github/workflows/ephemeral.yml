@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         with:
-          role-to-assume: arn:aws:iam::401352755920:role/GitHubActionsRole
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: eu-north-1
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4
         with:

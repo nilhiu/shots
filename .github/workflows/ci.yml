@@ -27,9 +27,9 @@ jobs:
     permissions:
       contents: read
       packages: write
-  deploy-and-test:
+  ephemeral:
     needs: containerize
-    uses: ./.github/workflows/deploy.yml
+    uses: ./.github/workflows/ephemeral.yml
     permissions:
       id-token: write
       contents: read

@@ -52,7 +52,15 @@ jobs:
       - uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337
         with:
           tflint_version: v0.52.0
-      - run: tofu -chdir=aws/infra init
-      - run: tofu -chdir=aws/infra validate
-      - run: tflint --chdir aws/infra --init
-      - run: tflint --chdir aws/infra -f compact
+      - run: |
+          tofu -chdir=aws/infra init
+          tofu -chdir=aws/bootstrap init
+      - run: |
+          tofu -chdir=aws/infra validate
+          tofu -chdir=aws/bootstrap validate
+      - run: |
+          tflint --chdir aws/infra --init
+          tflint --chdir aws/bootstrap --init
+      - run: |
+          tflint --chdir aws/infra -f compact
+          tflint --chdir aws/bootstrap -f compact

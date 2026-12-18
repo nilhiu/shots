@@ -2,6 +2,10 @@ name: ephemeral
 
 on:
   workflow_call:
+    inputs:
+      image-tag:
+        type: string
+        required: true
 
 permissions:
   id-token: write
@@ -28,5 +32,7 @@ jobs:
           cache: true
       - run: tofu -chdir=aws/infra init
       - run: tofu -chdir=aws/infra apply -auto-approve
+        env:
+          TF_VAR_image_tag: ${{ inputs.image-tag }}
       - if: always()
         run: tofu -chdir=aws/infra destroy -auto-approve

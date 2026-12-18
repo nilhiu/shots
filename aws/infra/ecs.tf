@@ -68,7 +68,7 @@ resource "aws_ecs_task_definition" "shots" {
   container_definitions = jsonencode([
     {
       name      = "shots"
-      image     = "ghcr.io/nilhiu/shots:latest"
+      image     = "ghcr.io/nilhiu/shots:${var.image_tag}"
       cpu       = 256
       memory    = 512
       essential = true

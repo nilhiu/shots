@@ -26,7 +26,7 @@ jobs:
         with:
           tofu_version: 1.13.9
           cache: true
-      - run: tofu -chdir=infra init
-      - run: tofu -chdir=infra apply -auto-approve
+      - run: tofu -chdir=aws/infra init
+      - run: tofu -chdir=aws/infra apply -auto-approve
       - if: always()
-        run: tofu -chdir=infra destroy -auto-approve
+        run: tofu -chdir=aws/infra destroy -auto-approve

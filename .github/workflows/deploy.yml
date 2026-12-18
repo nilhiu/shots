@@ -1,0 +1,31 @@
+name: deploy
+
+on:
+  workflow_call:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy-and-test:
+    runs-on: ubuntu-24.04
+    environment: ephemeral
+    concurrency:
+      group: ephemeral-aws-env
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
+        with:
+          role-to-assume: arn:aws:iam::401352755920:role/GitHubActionsRole
+          aws-region: eu-north-1
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4
+        with:
+          tofu_version: 1.13.9
+          cache: true
+      - run: tofu -chdir=infra apply -auto-approve
+      - run: tofu -chdir=infra output nlb_dns_name -raw
+      - run: tofu -chdir=infra destroy -auto-approve

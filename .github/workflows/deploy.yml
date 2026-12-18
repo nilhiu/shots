@@ -26,6 +26,7 @@ jobs:
         with:
           tofu_version: 1.13.9
           cache: true
+      - run: tofu -chdir=infra init
       - run: tofu -chdir=infra apply -auto-approve
       - run: tofu -chdir=infra output nlb_dns_name -raw
       - run: tofu -chdir=infra destroy -auto-approve

@@ -1,0 +1,19 @@
+# Commons
+
+.git
+.github
+.gitignore
+.golangci.yml
+.dockerignore
+LICENSE
+README.md
+Dockerfile
+.env
+.env.*
+droast.toml
+
+# Infra/Testing
+
+aws
+testing
+**/*_test.go

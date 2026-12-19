@@ -8,8 +8,6 @@
 LICENSE
 README.md
 Dockerfile
-.env
-.env.*
 droast.toml
 
 # Infra/Testing
@@ -17,3 +15,12 @@ droast.toml
 aws
 testing
 **/*_test.go
+
+# Secrets
+
+.env
+.env.*
+*.pem
+*.key
+id_rsa
+id_ed25519

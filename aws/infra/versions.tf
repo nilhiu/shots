@@ -7,4 +7,10 @@ terraform {
       version = ">= 6.74"
     }
   }
+
+  backend "s3" {
+    key          = "infra/terraform.tfstate"
+    region       = var.region
+    use_lockfile = true
+  }
 }

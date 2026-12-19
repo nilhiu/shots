@@ -2,7 +2,9 @@ package v1
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
+	"net/url"
 
 	"github.com/nilhiu/shots/store"
 )
@@ -69,6 +71,11 @@ func getURLRequest(r *http.Request) (*urlRequest, error) {
 	err := dec.Decode(req)
 	if err != nil {
 		return nil, err
+	}
+
+	u, err := url.Parse(req.URL)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" {
+		return nil, errors.New("URL is not a valid HTTP(S) URL")
 	}
 
 	return req, nil

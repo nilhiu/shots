@@ -84,11 +84,12 @@ resource "aws_ecs_task_definition" "shots" {
 }
 
 resource "aws_ecs_service" "shots" {
-  name            = "shots"
-  cluster         = aws_ecs_cluster.this.id
-  task_definition = aws_ecs_task_definition.shots.arn
-  desired_count   = 1
-  launch_type     = "FARGATE"
+  name                  = "shots"
+  cluster               = aws_ecs_cluster.this.id
+  task_definition       = aws_ecs_task_definition.shots.arn
+  desired_count         = 1
+  launch_type           = "FARGATE"
+  wait_for_steady_state = true
 
   network_configuration {
     assign_public_ip = true

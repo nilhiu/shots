@@ -1,0 +1,26 @@
+# Commons
+
+.git
+.github
+.gitignore
+.golangci.yml
+.dockerignore
+LICENSE
+README.md
+Dockerfile
+droast.toml
+
+# Infra/Testing
+
+aws
+testing
+**/*_test.go
+
+# Secrets
+
+.env
+.env.*
+*.pem
+*.key
+id_rsa
+id_ed25519

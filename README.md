@@ -9,7 +9,7 @@ so any short URLs created will be lost on a restart.
 
 ## Requirements
 
-- Go 1.27.3 or newer
+- Go 1.27.5 or newer
 
 ## Running
 

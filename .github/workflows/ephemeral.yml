@@ -31,6 +31,8 @@ jobs:
           tofu_version: 1.13.9
           cache: true
       - run: tofu -chdir=aws/infra init
+        env:
+          TF_CLI_ARGS_init: "-backend-config=bucket=${{ vars.TOFU_STATE_BUCKET }}"
       - run: tofu -chdir=aws/infra apply -auto-approve
         env:
           TF_VAR_image_tag: ${{ inputs.image-tag }}

@@ -53,8 +53,8 @@ jobs:
         with:
           tflint_version: v0.52.0
       - run: |
-          tofu -chdir=aws/infra init
-          tofu -chdir=aws/bootstrap init
+          tofu -chdir=aws/infra init -backend=false -input=false
+          tofu -chdir=aws/bootstrap init -backend=false -input=false
       - run: |
           tofu -chdir=aws/infra validate
           tofu -chdir=aws/bootstrap validate

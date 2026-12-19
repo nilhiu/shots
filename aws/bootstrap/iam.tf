@@ -64,6 +64,28 @@ resource "aws_iam_role_policy_attachment" "github_actions_managed" {
 
 data "aws_iam_policy_document" "tofu_scoped_iam_access" {
   statement {
+    sid    = "S3TfstateBucketList"
+    effect = "Allow"
+
+    actions = ["s3:ListBucket"]
+
+    resources = [aws_s3_bucket.tfstate.arn]
+  }
+
+  statement {
+    sid    = "S3TfstateObjectAccess"
+    effect = "Allow"
+
+    actions = [
+      "s3:GetObject",
+      "s3:PutObject",
+      "s3:DeleteObject",
+    ]
+
+    resources = ["${aws_s3_bucket.tfstate.arn}/infra/*"]
+  }
+
+  statement {
     sid       = "ElbFullAccessForTofu"
     effect    = "Allow"
     actions   = ["elasticloadbalancing:*"]

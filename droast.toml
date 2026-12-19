@@ -1,0 +1,4 @@
+skip = [
+  "DF007", # Build context is explicitly restricted via .dockerignore
+  "DF012", # Final stage is scratch; HTTP health checks are handled by the AWS NLB target group
+]

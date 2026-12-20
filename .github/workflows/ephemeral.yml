@@ -13,32 +13,41 @@ permissions:
 
 jobs:
   deploy-test-destroy:
+    name: deploy-test-destroy
     runs-on: ubuntu-24.04
     environment: ephemeral
     concurrency:
       group: ephemeral-aws-env
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
+      - name: configure aws credentials
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: eu-north-1
-      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4
+      - name: setup opentofu
+        uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4
         with:
           tofu_version: 1.13.9
           cache: true
-      - run: |
+      - name: setup hurl
+        run: |
           curl --location --remote-name https://github.com/Orange-OpenSource/hurl/releases/download/8.1.0/hurl_8.1.0_amd64.deb
           sudo dpkg -i hurl_8.1.0_amd64.deb
-      - run: tofu -chdir=aws/infra init
+      - name: init tofu
+        run: tofu -chdir=aws/infra init
         env:
           TF_CLI_ARGS_init: "-backend-config=bucket=${{ vars.TOFU_STATE_BUCKET }}"
-      - run: tofu -chdir=aws/infra apply -auto-approve
+      - name: apply tofu
+        run: tofu -chdir=aws/infra apply -auto-approve
         env:
           TF_VAR_image_tag: ${{ inputs.image-tag }}
-      - run: hurl testing --test --variable=host="http://$(tofu -chdir=aws/infra output nlb_dns_name -raw)"
-      - if: always()
+      - name: run hurl integration tests
+        run: hurl testing --test --variable=host="http://$(tofu -chdir=aws/infra output nlb_dns_name -raw)"
+      - name: destroy tofu
+        if: always()
         run: tofu -chdir=aws/infra destroy -auto-approve

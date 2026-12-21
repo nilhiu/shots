@@ -2,6 +2,8 @@ package store
 
 import (
 	"errors"
+	"maps"
+	"sync"
 
 	"github.com/nilhiu/shots/id"
 )
@@ -11,10 +13,14 @@ var (
 )
 
 type hardStore struct {
-	m map[string]string
+	mux sync.RWMutex
+	m   map[string]string
 }
 
 func (h *hardStore) GetLongURL(id string) (string, error) {
+	h.mux.RLock()
+	defer h.mux.RUnlock()
+
 	url, ok := h.m[id]
 	if !ok {
 		return "", ErrLongURLNotFound
@@ -28,10 +34,18 @@ func (h *hardStore) PutLongURL(url string) (string, error) {
 		return "", err
 	}
 
+	h.mux.Lock()
+	defer h.mux.Unlock()
+
 	h.m[code] = url
 	return code, nil
 }
 
 func NewHardStore(init map[string]string) Store {
-	return &hardStore{init}
+	m := make(map[string]string, len(init))
+	maps.Copy(m, init)
+
+	return &hardStore{
+		m: m,
+	}
 }

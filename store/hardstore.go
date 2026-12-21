@@ -2,6 +2,7 @@ package store
 
 import (
 	"errors"
+	"maps"
 	"sync"
 
 	"github.com/nilhiu/shots/id"
@@ -41,7 +42,10 @@ func (h *hardStore) PutLongURL(url string) (string, error) {
 }
 
 func NewHardStore(init map[string]string) Store {
+	m := make(map[string]string, len(init))
+	maps.Copy(m, init)
+
 	return &hardStore{
-		m: init,
+		m: m,
 	}
 }

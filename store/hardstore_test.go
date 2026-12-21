@@ -2,6 +2,7 @@ package store
 
 import (
 	"errors"
+	"sync"
 	"testing"
 )
 
@@ -59,4 +60,36 @@ func TestHardStoreGetLongURL(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestHardStoreConcurrency(t *testing.T) {
+	hs := NewHardStore(map[string]string{
+		"seed": "https://nilhiu.live",
+	})
+
+	var wg sync.WaitGroup
+	const workers = 10
+	const iterations = 100
+
+	for range workers {
+		wg.Go(func() {
+			for range iterations {
+				_, err := hs.PutLongURL("https://nilhiu.live")
+				if err != nil {
+					t.Errorf("PutLongURL unexpected error: %v", err)
+				}
+			}
+		})
+
+		wg.Go(func() {
+			for range iterations {
+				_, err := hs.GetLongURL("seed")
+				if err != nil {
+					t.Errorf("GetLongURL unexpected error: %v", err)
+				}
+			}
+		})
+	}
+
+	wg.Wait()
 }

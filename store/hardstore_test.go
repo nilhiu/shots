@@ -1,6 +1,7 @@
 package store
 
 import (
+	"context"
 	"errors"
 	"sync"
 	"testing"
@@ -10,7 +11,7 @@ func TestHardStorePutLongURL(t *testing.T) {
 	expected := "https://nilhiu.live"
 	hs := NewHardStore(map[string]string{})
 
-	id, err := hs.PutLongURL(expected)
+	id, err := hs.PutLongURL(t.Context(), expected)
 	if err != nil {
 		t.Fatalf("got unexpected error: %v", err)
 	}
@@ -47,7 +48,7 @@ func TestHardStoreGetLongURL(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			url, err := hs.GetLongURL(tt.id)
+			url, err := hs.GetLongURL(t.Context(), tt.id)
 			if err != nil {
 				if errors.Is(err, tt.wantErr) {
 					return
@@ -74,7 +75,7 @@ func TestHardStoreConcurrency(t *testing.T) {
 	for range workers {
 		wg.Go(func() {
 			for range iterations {
-				_, err := hs.PutLongURL("https://nilhiu.live")
+				_, err := hs.PutLongURL(t.Context(), "https://nilhiu.live")
 				if err != nil {
 					t.Errorf("PutLongURL unexpected error: %v", err)
 				}
@@ -83,7 +84,7 @@ func TestHardStoreConcurrency(t *testing.T) {
 
 		wg.Go(func() {
 			for range iterations {
-				_, err := hs.GetLongURL("seed")
+				_, err := hs.GetLongURL(t.Context(), "seed")
 				if err != nil {
 					t.Errorf("GetLongURL unexpected error: %v", err)
 				}
@@ -92,4 +93,38 @@ func TestHardStoreConcurrency(t *testing.T) {
 	}
 
 	wg.Wait()
+}
+
+func TestHardStoreCanceledContext(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+
+	t.Run("GetLongURL", func(t *testing.T) {
+		hs := NewHardStore(map[string]string{
+			"nilhiu": "https://nilhiu.live",
+		})
+
+		url, err := hs.GetLongURL(ctx, "nilhiu")
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("got error %v, expected %v", err, context.Canceled)
+		}
+		if url != "" {
+			t.Fatalf("expected empty url, got %q", url)
+		}
+	})
+
+	t.Run("PutLongURL", func(t *testing.T) {
+		hs := NewHardStore(map[string]string{})
+
+		id, err := hs.PutLongURL(ctx, "https://nilhiu.live")
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("got error %v, expected %v", err, context.Canceled)
+		}
+		if id != "" {
+			t.Fatalf("expected empty id, got %q", id)
+		}
+		if n := len(hs.(*hardStore).m); n != 0 {
+			t.Fatalf("expected empty store, got %d entries", n)
+		}
+	})
 }

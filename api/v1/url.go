@@ -34,7 +34,7 @@ func (h *urlHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	id, err := h.s.PutLongURL(req.URL)
+	id, err := h.s.PutLongURL(r.Context(), req.URL)
 	if err != nil {
 		http.Error(w, "failed to store url", http.StatusInternalServerError)
 		return

@@ -1,6 +1,8 @@
 package store
 
+import "context"
+
 type Store interface {
-	GetLongURL(id string) (string, error)
-	PutLongURL(url string) (string, error)
+	GetLongURL(ctx context.Context, id string) (string, error)
+	PutLongURL(ctx context.Context, url string) (string, error)
 }

@@ -1,6 +1,7 @@
 package store
 
 import (
+	"context"
 	"errors"
 	"maps"
 	"sync"
@@ -17,7 +18,11 @@ type hardStore struct {
 	m   map[string]string
 }
 
-func (h *hardStore) GetLongURL(id string) (string, error) {
+func (h *hardStore) GetLongURL(ctx context.Context, id string) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+
 	h.mux.RLock()
 	defer h.mux.RUnlock()
 
@@ -28,7 +33,11 @@ func (h *hardStore) GetLongURL(id string) (string, error) {
 	return url, nil
 }
 
-func (h *hardStore) PutLongURL(url string) (string, error) {
+func (h *hardStore) PutLongURL(ctx context.Context, url string) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+
 	code, err := id.Base62()
 	if err != nil {
 		return "", err

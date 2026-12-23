@@ -1,6 +1,8 @@
 package api
 
 import (
+	"context"
+	"errors"
 	"net/http"
 
 	"github.com/nilhiu/shots/store"
@@ -13,9 +15,18 @@ type redirectHandler struct {
 func (h *redirectHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 
-	url, err := h.s.GetLongURL(id)
+	url, err := h.s.GetLongURL(r.Context(), id)
 	if err != nil {
-		http.Error(w, "not found", http.StatusNotFound)
+		switch {
+		case errors.Is(err, store.ErrLongURLNotFound):
+			http.Error(w, "not found", http.StatusNotFound)
+		case errors.Is(err, context.DeadlineExceeded):
+			http.Error(w, "request timed out", http.StatusGatewayTimeout)
+		case errors.Is(err, context.Canceled):
+			return
+		default:
+			http.Error(w, "internal error", http.StatusInternalServerError)
+		}
 		return
 	}
 

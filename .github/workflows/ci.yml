@@ -21,8 +21,11 @@ permissions:
 jobs:
   linting:
     uses: ./.github/workflows/linting.yml
-  containerize:
+  unit:
     needs: linting
+    uses: ./.github/workflows/unit.yml
+  containerize:
+    needs: unit
     uses: ./.github/workflows/containerize.yml
     permissions:
       contents: read

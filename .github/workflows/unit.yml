@@ -10,6 +10,20 @@ jobs:
   go-test:
     name: go-test
     runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:19-alpine
+        ports:
+          - 5432:5432
+        env:
+          POSTGRES_USER: shots
+          POSTGRES_PASSWORD: shots
+          POSTGRES_DB: shots
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 3
     steps:
       - name: checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -22,3 +36,5 @@ jobs:
           cache: true
       - name: run go test
         run: go test -race ./...
+        env:
+          TEST_DATABASE_DSN: postgres://shots:shots@localhost:5432/shots?sslmode=disable

@@ -5,7 +5,7 @@ WORKDIR /src
 ARG TARGETOS=linux
 ARG TARGETARCH
 
-COPY go.mod go.sum* ./
+COPY go.mod go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod \
     go mod download
 

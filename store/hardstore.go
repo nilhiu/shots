@@ -50,6 +50,10 @@ func (h *hardStore) PutLongURL(ctx context.Context, url string) (string, error) 
 	return code, nil
 }
 
+func (h *hardStore) Close() error {
+	return nil
+}
+
 func NewHardStore(init map[string]string) Store {
 	m := make(map[string]string, len(init))
 	maps.Copy(m, init)

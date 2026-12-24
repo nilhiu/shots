@@ -1,0 +1,41 @@
+services:
+  shots:
+    # Use built image or comment this line out and use the `build` block instead
+    image: ghcr.io/nilhiu/shots:latest
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile
+    ports:
+      - 8080:8080
+    environment:
+      DATABASE_DSN: postgres://shots:${DB_PASSWORD:-shots}@db:5432/shots?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend
+    restart: unless-stopped
+
+  db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: shots
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-shots}
+      POSTGRES_DB: shots
+    volumes:
+      - pg_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shots -d shots"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+    networks:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pg_data:
+
+networks:
+  backend:
+    driver: bridge

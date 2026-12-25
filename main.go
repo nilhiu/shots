@@ -10,6 +10,8 @@ import (
 	"github.com/nilhiu/shots/store"
 )
 
+const databaseDSNEnvKey = "DATABASE_DSN"
+
 func main() {
 	if err := run(); err != nil {
 		slog.Error("failed to start up the server", "err", err)
@@ -18,11 +20,15 @@ func main() {
 }
 
 func run() error {
-	hs := store.NewHardStore(map[string]string{})
+	s, err := newStore()
+	if err != nil {
+		return err
+	}
+	defer s.Close()
 
 	srv := &http.Server{
 		Addr:              "0.0.0.0:8080",
-		Handler:           api.New(hs),
+		Handler:           api.New(s),
 		ReadHeaderTimeout: 2 * time.Second,
 		ReadTimeout:       5 * time.Second,
 	}
@@ -33,4 +39,15 @@ func run() error {
 		return err
 	}
 	return nil
+}
+
+func newStore() (store.Store, error) {
+	if dsn := os.Getenv(databaseDSNEnvKey); dsn != "" {
+		slog.Info("setting up store", "type", "persistent")
+		return store.NewPersistentStore(dsn)
+	}
+
+	slog.Warn("falling back to in-memory store", "reason", "missing env var", "env", databaseDSNEnvKey)
+	slog.Info("setting up store", "type", "hard")
+	return store.NewHardStore(map[string]string{}), nil
 }

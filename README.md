@@ -4,12 +4,13 @@ Shots is a simple URL shortener written in Go (`net/http`). The main goal of
 the project is to provide a ready-to-deploy solution with a two-tier cache:
 external cache (Redis/Valkey) plus an in-process cache.
 
-Currently, neither the two-tier caching nor permanent storage is implemented,
-so any short URLs created will be lost on a restart.
+Currently, two-tier caching isn't implemented, so the performance is
+fully dependent on the database (or the in-memory store).
 
 ## Requirements
 
 - Go 1.27.5 or newer (to run or test locally)
+- PostgreSQL (optional, required for persistence)
 - Docker (optional, to build or run the container image)
 - [Hurl](https://hurl.dev/) (optional, to run integration tests)
 - [OpenTofu](https://opentofu.org/) `~> 1.13` (optional, to deploy AWS infrastructure)
@@ -19,12 +20,22 @@ so any short URLs created will be lost on a restart.
 ### Locally
 
 ```sh
+# for no persistent storage (only in-memory)
 go run .
+
+# if you have postgres running
+DATABASE_DSN="postgres://..." go run .
 ```
 
 The server listens on `0.0.0.0:8080`.
 
 ### Docker
+
+> [!WARNING]
+> By default, unless you provide `-e DATABASE_DSN="postgres://..."`,
+> Shots won't retain data across restarts. If this is unacceptable to
+> your use case, check out the [Docker Compose](#docker-compose)
+> section.
 
 Run the published image from GitHub Container Registry:
 
@@ -37,6 +48,27 @@ Or build and run locally:
 ```sh
 docker build -t shots .
 docker run --rm -p 8080:8080 shots
+```
+
+### Docker Compose
+
+> [!WARNING]
+> When using Docker Compose, always remember to set the `DB_PASSWORD`
+> environment variable. Otherwise, the password for the `shots` database user
+> defaults to `"shots"`.
+
+The Docker Compose file provided in the repository uses the published `:latest`
+tagged version of Shots. It also deploys PostgreSQL 19 for persistence.
+
+```sh
+DB_PASSWORD="<secret-password>" docker compose up
+```
+
+If you want to instead build the image locally and use that, comment out the
+`image: ghcr.io/nilhiu/shots:latest` line and uncomment the `build` block.
+
+```sh
+DB_PASSWORD="<secret-password>" docker compose up --build
 ```
 
 ## API Usage
@@ -78,10 +110,18 @@ HTTP/1.1 200 OK
 
 ## Testing
 
-### Unit Tests
+### Go Tests
+
+> [!WARNING]
+> PostgreSQL tests use `TRUNCATE TABLE urls` for cleanup. Point `TEST_DATABASE_DSN`
+> at a dedicated test database to avoid data loss.
 
 ```sh
-go test ./...
+# run pure unit tests
+go test -short ./...
+
+# run full tests (postgres required)
+TEST_DATABASE_DSN="postgres://..." go test ./...
 ```
 
 ### Integration Tests

@@ -131,6 +131,24 @@ data "aws_iam_policy_document" "tofu_scoped_iam_access" {
 
     resources = [local.ecs_task_execution_role_arn]
   }
+
+  statement {
+    sid    = "LogsEcsLifecycle"
+    effect = "Allow"
+
+    actions = [
+      "logs:CreateLogGroup",
+      "logs:DeleteLogGroup",
+      "logs:DescribeLogGroups",
+      "logs:ListTagsForResource",
+      "logs:TagResource",
+      "logs:UntagResource",
+      "logs:PutRetentionPolicy",
+      "logs:DeleteRetentionPolicy",
+    ]
+
+    resources = ["arn:aws:logs:${var.region}:${data.aws_caller_identity.current.account_id}:log-group:/ecs/shots*"]
+  }
 }
 
 resource "aws_iam_role_policy" "tofu_scoped_iam_access" {

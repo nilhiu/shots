@@ -21,6 +21,8 @@ enabled.
 - **Compute** (`ecs.tf`): ECS Fargate cluster (`shots-cluster`) and service
   running `ghcr.io/nilhiu/shots:<image_tag>` (`256` CPU / `512` MB, 1 task) with
   a scoped execution role and deployment circuit breaker rollback.
+- **Logging** (`logging.tf`): CloudWatch log group (`ecs/shots`, with 7-day
+  retention) attached to the Shots ECS task definition.
 
 ## Usage
 

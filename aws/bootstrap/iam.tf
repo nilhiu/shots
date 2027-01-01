@@ -10,6 +10,7 @@ data "aws_iam_policy_document" "ecs_task_boundary" {
       "logs:CreateLogStream",
       "logs:PutLogEvents",
       "s3:*",
+      "secretsmanager:GetSecretValue",
     ]
 
     resources = ["*"]

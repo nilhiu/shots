@@ -10,6 +10,7 @@ data "aws_iam_policy_document" "ecs_task_boundary" {
       "logs:CreateLogStream",
       "logs:PutLogEvents",
       "s3:*",
+      "secretsmanager:GetSecretValue",
     ]
 
     resources = ["*"]
@@ -148,6 +149,45 @@ data "aws_iam_policy_document" "tofu_scoped_iam_access" {
     ]
 
     resources = ["arn:aws:logs:${var.region}:${data.aws_caller_identity.current.account_id}:log-group:/ecs/shots*"]
+  }
+
+  statement {
+    sid    = "RdsKmsViaService"
+    effect = "Allow"
+
+    actions = [
+      "kms:DescribeKey",
+      "kms:CreateGrant",
+      "kms:RetireGrant",
+      "kms:Decrypt",
+      "kms:GenerateDataKey*",
+    ]
+
+    resources = ["arn:aws:kms:${var.region}:${data.aws_caller_identity.current.account_id}:key/*"]
+
+    condition {
+      test     = "StringEquals"
+      variable = "kms:ViaService"
+      values = [
+        "rds.${var.region}.amazonaws.com",
+        "secretsmanager.${var.region}.amazonaws.com",
+      ]
+    }
+  }
+
+  statement {
+    sid    = "RdsManagedSecrets"
+    effect = "Allow"
+
+    actions = [
+      "secretsmanager:CreateSecret",
+      "secretsmanager:DeleteSecret",
+      "secretsmanager:DescribeSecret",
+      "secretsmanager:TagResource",
+      "secretsmanager:RotateSecret",
+    ]
+
+    resources = ["arn:aws:secretsmanager:${var.region}:${data.aws_caller_identity.current.account_id}:secret:rds!db-*"]
   }
 }
 

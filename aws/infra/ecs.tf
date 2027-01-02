@@ -43,6 +43,13 @@ data "aws_iam_policy_document" "ecs_task_execution_assume" {
   }
 }
 
+data "aws_iam_policy_document" "ecs_task_execution_secrets" {
+  statement {
+    actions   = ["secretsmanager:GetSecretValue"]
+    resources = [aws_db_instance.shots.master_user_secret[0].secret_arn]
+  }
+}
+
 data "aws_caller_identity" "current" {}
 
 resource "aws_iam_role" "ecs_task_execution" {
@@ -56,6 +63,12 @@ resource "aws_iam_role" "ecs_task_execution" {
 resource "aws_iam_role_policy_attachment" "ecs_task_execution" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
   role       = aws_iam_role.ecs_task_execution.name
+}
+
+resource "aws_iam_role_policy" "ecs_task_execution_secrets" {
+  name   = "shots-ecs-read-secrets"
+  role   = aws_iam_role.ecs_task_execution.id
+  policy = data.aws_iam_policy_document.ecs_task_execution_secrets.json
 }
 
 resource "aws_ecs_task_definition" "shots" {
@@ -75,6 +88,30 @@ resource "aws_ecs_task_definition" "shots" {
       portMappings = [
         {
           containerPort = 8080
+        },
+      ]
+      environment = [
+        {
+          name  = "DATABASE_DSN"
+          value = "postgres://${aws_db_instance.shots.endpoint}/shots"
+        },
+        {
+          name  = "PGSSLMODE"
+          value = "verify-full"
+        },
+        {
+          name  = "PGSSLROOTCERT"
+          value = "/etc/ssl/certs/rds-global-bundle.pem"
+        },
+      ]
+      secrets = [
+        {
+          name      = "PGUSER"
+          valueFrom = "${aws_db_instance.shots.master_user_secret[0].secret_arn}:username::"
+        },
+        {
+          name      = "PGPASSWORD"
+          valueFrom = "${aws_db_instance.shots.master_user_secret[0].secret_arn}:password::"
         },
       ]
       logConfiguration = {

@@ -33,6 +33,18 @@ variable "image_tag" {
   default     = "latest"
 }
 
+variable "rds_instance_class" {
+  type        = string
+  description = "Instance class to use for the RDS instance"
+  default     = "db.t4g.micro"
+}
+
+variable "rds_allocated_storage_gb" {
+  type        = number
+  description = "Allocated storage for RDS in gibibytes"
+  default     = 20
+}
+
 variable "tags" {
   type        = map(string)
   description = "Tags to add onto all resources in the module"

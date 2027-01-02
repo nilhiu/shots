@@ -36,7 +36,7 @@ variable "image_tag" {
 variable "rds_instance_class" {
   type        = string
   description = "Instance class to use for the RDS instance"
-  default     = "db.t3.micro"
+  default     = "db.t4g.micro"
 }
 
 variable "rds_allocated_storage_gb" {

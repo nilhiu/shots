@@ -95,6 +95,14 @@ resource "aws_ecs_task_definition" "shots" {
           name  = "DATABASE_DSN"
           value = "postgres://${aws_db_instance.shots.endpoint}/shots"
         },
+        {
+          name  = "PGSSLMODE"
+          value = "verify-full"
+        },
+        {
+          name  = "PGSSLROOTCERT"
+          value = "/etc/ssl/certs/rds-global-bundle.pem"
+        },
       ]
       secrets = [
         {

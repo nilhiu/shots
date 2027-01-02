@@ -29,7 +29,7 @@ resource "aws_db_instance" "shots" {
   instance_class              = var.rds_instance_class
   allocated_storage           = var.rds_allocated_storage_gb
   engine                      = "postgres"
-  engine_version              = "18.3"
+  engine_version              = "18"
   username                    = "shots"
   manage_master_user_password = true
   db_subnet_group_name        = aws_db_subnet_group.private.name

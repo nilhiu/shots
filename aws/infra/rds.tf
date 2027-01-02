@@ -37,6 +37,7 @@ resource "aws_db_instance" "shots" {
   db_name                     = "shots"
   vpc_security_group_ids      = [aws_security_group.rds_sg.id]
   skip_final_snapshot         = true
+  storage_encrypted           = true
 
   tags = local.tags
 }
